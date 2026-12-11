@@ -5,97 +5,109 @@
 <!-- sdlc:auto:start narrative -->
 ## Summary
 
-### REQ-STACK-001 · approved · source: requirements:stack
+### REQ-STACK · approved · source: requirements:stack
 
-Technology stack approved by the product owner for this lightweight app.
+Product owner approved an exact technology stack: Angular 22 frontend, Flask 3.0 backend, PostgreSQL 16 database, AWS cloud hosting.
 
-- Backend: Flask 3.0.
 - Frontend: Angular 22.
-- Cloud: AWS — app is just static files (Angular bundle) served to a browser; AWS chosen to host and serve files over HTTPS cheaply and reliably for a free, no-account app with no ongoing server workload.
-- Database: PostgreSQL 16 — named only because it's the one database option available; in this product it sits essentially unused since notes never leave the browser (stored in IndexedDB on-device instead).
+- Backend: Flask 3.0.
+- Database: PostgreSQL 16 -- named for completeness only; notes live solely in the browser's IndexedDB on the single device, so this database holds no application data.
+- Cloud: AWS -- app is static files (compiled bundle) served over HTTPS; S3 for file storage, CloudFront for worldwide delivery. Chosen as cheap/reliable for a free app with no accounts and no server workload.
 
-### REQ-SERVICES-001 · approved · source: requirements:stack
+### REQ-SCOPE · approved · source: requirements:scope
 
-Hosting approach described for the AWS cloud choice: static file storage plus a CDN for delivery.
+Lightweight delivery scope: core note CRUD plus search on one device, explicitly excluding sync and file export/import.
 
-- S3 for storing the static files (the Angular bundle).
-- CloudFront for fast, responsive delivery worldwide.
-- No server-side application workload planned; no note data is ever sent to or stored by these services — they only serve the static app files.
+Delivery scope: lightweight. Requirements version 1.
+In scope:
+- Create a plain-text note
+- View a note's full text
+- Edit an existing note
+- Delete a note
+- Flat note list ordered by most recently edited
+- Search notes by matching text
+- Notes saved locally in the browser (IndexedDB) on one device, no server
+- Plain-text notes only, no formatting, images or attachments
+- Single flat list, no folders/tags/categories
+- Responsive web app for modern browsers, no native app
+- Free app, no payments or plans
+- No password lock
+- No backup, export or import
+Out of scope (do not design/build):
+- Cross-device sync / cloud access to notes
+- Export/import of notes to a file
 
-### REQ-SCOPE-001 · approved · source: requirements:scope
+### REQ-FUNC-OPEN · approved · source: requirements:functional:Opening the app
 
-Defines what this lightweight delivery does and does not cover.
+App opens straight into full functionality with no login, is entirely free, and is delivered only as a responsive web app.
 
-In scope: create/view/edit/delete a plain-text note; flat note list ordered by most recently edited; search notes by text; notes saved locally in browser IndexedDB on one device with no server; plain-text only (no formatting, images, attachments); single flat list (no folders/tags/categories); responsive web app for modern browsers (no native app); free with no payments/plans; no password lock; no backup/export/import.
-Out of scope — explicitly not to be designed or built: cross-device sync / cloud access to notes; export/import of notes to a file.
-
-### REQ-FEAT-OPENING · approved · source: requirements:functional:Opening the app
-
-Requirements covering how the app opens and its cost/installation model.
-
-- Open with no login: every feature usable immediately, no account, login or password lock.
-- Free to use: creating, viewing, editing, deleting or searching notes never asks for payment, billing, subscription or plan.
+- Open with no login: every feature usable immediately, no account/login/password lock.
+- Free to use: create/view/edit/delete/search never prompt for payment, billing, subscription or plan.
 - Responsive web app: delivered as a responsive web app for modern browsers; no native mobile or desktop app provided.
 
-### REQ-FEAT-LIST-SEARCH · approved · source: requirements:functional:Note list & search
+**Related:** NFR-003, NFR-005
 
-Requirements covering the note list ordering, empty state, and search behavior.
+### REQ-FUNC-LIST-SEARCH · approved · source: requirements:functional:Note list & search
 
-- Flat note list ordered by recent edit: single flat list, most recently edited at top, no folders/tags/categories.
-- Empty list and create: when no notes exist, list shows empty and user can create a note.
-- Search notes by text: typing a term filters list to matching notes; clearing search restores full list; a term matching nothing shows no notes.
+Notes show as one flat list ordered by recent edit, with text search filtering that list.
 
-### REQ-FEAT-WRITING · approved · source: requirements:functional:Writing notes
+- Flat note list ordered by recent edit: single flat list, most recently edited note at top, no folders/tags/categories.
+- Empty list and create: with no notes, list shows empty and user can create a note.
+- Search notes by text: typing a search term filters the list to matching notes; clearing search restores full list; no-match term shows no notes.
 
-Requirements covering note creation, content restrictions, viewing, and editing.
+### REQ-FUNC-WRITE · approved · source: requirements:functional:Writing notes
 
-- Create a plain-text note: user creates a note and types plain text; saved note contains exactly the text typed, appears in list, can be reopened.
-- Plain text only: formatting, images, attachments or checklists are not stored if attempted.
-- View a note's full text: selecting a note shows its full plain-text content exactly as last saved.
-- Edit an existing note: user opens a note, changes text, saves; updated text replaces previous text; note moves to top of list as most recently edited.
+Users create, view and edit plain-text-only notes; any non-text content is rejected.
 
-### REQ-FEAT-DELETE · approved · source: requirements:functional:Deleting notes
+- Create a plain-text note: saved note contains exactly the typed text, appears in list, can be reopened.
+- Plain text only: formatting, images, attachments or checklists are not stored.
+- View a note's full text: selecting a note shows its full plain-text content as last saved.
+- Edit an existing note: changed text replaces previous text and note moves to top of list as most recently edited.
 
-Requirement covering note deletion.
+### REQ-FUNC-DELETE · approved · source: requirements:functional:Deleting notes
 
-- Delete a note: user deletes a note after confirming; note is permanently removed from list and local storage; does not reappear on reload; cannot be restored.
+Users can permanently delete a note after confirming; deletion cannot be undone.
 
-### REQ-FEAT-STORAGE · approved · source: requirements:functional:Local storage
+- Delete a note: after confirmation, note is permanently removed from the list and local storage, does not reappear on reload, and cannot be restored.
 
-Requirements covering local persistence and absence of sync/export.
+### REQ-FUNC-STORAGE · approved · source: requirements:functional:Local storage
 
-- Notes saved locally: notes saved in the browser's local storage on the device, still present exactly as left when app is closed and reopened in same browser on same device.
-- No sync or export: no way to sync notes to another device, no way to export or import notes to a file.
+Notes persist only in the browser's local storage on the device; no sync or export capability exists.
 
-### NFR-001 · approved · source: requirements:nfr:NFR-001
+- Notes saved locally: notes persist in browser local storage on the device, present exactly as left when app is closed/reopened in the same browser on the same device.
+- No sync or export: no way to sync to another device, no export/import to a file.
+
+**Related:** NFR-001, NFR-004
+
+### NFR-001 · approved · source: requirements:NFR-001
 
 Privacy: notes never leave the device.
 
-All notes are stored only in the browser's local storage on the single device. Saving, editing, searching or deleting a note sends no note data to any server or cloud. Category: privacy.
+[privacy] All notes are stored only in the browser's local storage on the single device. Saving, editing, searching or deleting a note sends no note data to any server or cloud.
 
-### NFR-002 · approved · source: requirements:nfr:NFR-002
+### NFR-002 · approved · source: requirements:NFR-002
 
 Compatibility: responsive layout across modern browsers and screen sizes.
 
-The app runs in modern browsers and adapts responsively so the open note, the list and the search stay usable on small mobile screens and on larger desktop screens. Category: compatibility.
+[compatibility] The app runs in modern browsers and its layout adapts responsively so the open note, the list and the search stay usable on small mobile screens and on larger desktop screens.
 
-### NFR-003 · approved · source: requirements:nfr:NFR-003
+### NFR-003 · approved · source: requirements:NFR-003
 
-Usability: immediate use without any setup.
+Usability: no setup required before using any feature.
 
-The app loads straight into use with no account, login or password lock, so the user can create, view, edit, delete and search notes immediately. Category: usability.
+[usability] The app loads straight into use with no account, login or password lock, so the user can create, view, edit, delete and search notes immediately.
 
-### NFR-004 · approved · source: requirements:nfr:NFR-004
+### NFR-004 · approved · source: requirements:NFR-004
 
-Availability (accepted risk): no backup means data loss is possible.
+Availability: accepted risk of permanent data loss with no backup.
 
-There is no backup, export or cloud copy of notes. If the browser's stored data for the app is cleared or the device/browser storage is lost, notes are gone and cannot be recovered. This risk is explicitly accepted in favour of simplicity. Category: availability, accepted risk.
+[availability] (accepted risk) There is no backup, export or cloud copy of notes. If the browser's stored data for the app is cleared or device/browser storage is lost, notes are gone and cannot be recovered. Risk accepted in favour of simplicity.
 
-### NFR-005 · approved · source: requirements:nfr:NFR-005
+### NFR-005 · approved · source: requirements:NFR-005
 
-Security (accepted risk): no password lock protects notes on the device.
+Security: no password lock; accepted risk for single-device private use.
 
-The app has no login, account or password lock, so anyone with access to the device and browser can open and read all notes. This is accepted for private, single-device use. Category: security, accepted risk.
+[security] (accepted risk) No login, account or password lock, so anyone with access to the device and browser can open and read all notes. Accepted for private, single-device use.
 <!-- sdlc:auto:end narrative -->
 
 <!-- sdlc:auto:start summary -->

@@ -5,85 +5,111 @@
 <!-- sdlc:auto:start narrative -->
 ## Overview
 
-### ARCH-001 · approved · source: architecture:summary
+### ARCH-OVERVIEW · approved · source: architecture:summary
 
-The product is a fully client-side, offline Angular SPA that stores notes only in browser IndexedDB on one device; there is no login and no note data ever leaves the browser.
+Fully client-side, offline notes app: an Angular 22 SPA stores plain-text notes in browser IndexedDB on one device with no runtime backend for notes.
 
-Approved v1 architecture: single Angular 22 SPA handles create/view/edit/delete/search entirely in-browser against IndexedDB. No runtime backend serves notes. The approved Flask 3.0 + PostgreSQL 16 stack is retained as the official stack but holds no note data and is not deployed for this product. Hosting is a static Angular bundle in S3 served via CloudFront over HTTPS. Cross-device sync and file export/import are explicitly out of scope.
+All create/view/edit/delete/search operations run in the browser against IndexedDB; no note data leaves the browser. The approved Flask 3.0 backend and PostgreSQL 16 database are retained as approved stack but hold no note data and are not deployed as part of this product. The compiled Angular bundle is placed in Amazon S3 and delivered over HTTPS via Amazon CloudFront. Cross-device sync and file export/import are explicitly out of scope. Version 1, approved.
+
+**Related:** REQ-STACK, REQ-SCOPE
 
 ### ARCH-COMP-SPA · approved · source: architecture:component:spa
 
-The Angular Notes SPA is the entire application logic layer, running in the browser.
+Angular Notes SPA renders the responsive UI and handles all note operations in the browser.
 
-Component: Angular Notes SPA (Angular 22). Renders the responsive UI; handles note create/view/edit/delete; orders the flat list by most recently edited; filters the list by search term. All logic executes client-side.
+Angular 22 SPA renders the responsive UI, handles note create/view/edit/delete, orders the flat list by most recently edited, and filters by search term -- all in the browser.
+
+**Related:** REQ-FUNC-LIST-SEARCH, REQ-FUNC-WRITE, REQ-FUNC-DELETE
 
 ### ARCH-COMP-IDB · approved · source: architecture:component:idb
 
-Browser IndexedDB is the sole persistence layer for notes, local to one device.
+Browser IndexedDB persists plain-text notes locally on the single device.
 
-Component: Browser IndexedDB Store. Persists plain-text notes locally on the single device so notes survive app close/reopen in the same browser. Explicitly no server or cloud copy of note data.
+Persists plain-text notes locally on the single device so they survive app close/reopen in the same browser; no server or cloud copy.
+
+**Related:** REQ-FUNC-STORAGE, NFR-001
 
 ### ARCH-COMP-CDN · approved · source: architecture:component:cdn
 
-CloudFront delivers the static Angular bundle globally over HTTPS with caching.
+CloudFront serves the static Angular bundle worldwide over HTTPS with caching.
 
-Component: CloudFront Distribution (AWS CloudFront). Serves the compiled static Angular bundle worldwide over HTTPS, with caching, sitting in front of the S3 origin.
+AWS CloudFront Distribution serves the static Angular bundle worldwide over HTTPS with caching.
+
+**Related:** REQ-STACK
 
 ### ARCH-COMP-HOST · approved · source: architecture:component:host
 
-S3 stores the compiled SPA files that CloudFront serves as origin.
+S3 stores the compiled SPA files as the CloudFront origin.
 
-Component: S3 Static Hosting (AWS S3). Stores the compiled Angular SPA files (HTML, JS, CSS) and acts as the origin for the CloudFront distribution.
+AWS S3 Static Hosting stores the compiled Angular SPA files (HTML, JS, CSS) as the origin for CloudFront.
 
-### ARCH-PATH-001 · approved · source: architecture:critical_path:create_persist_note
+**Related:** REQ-STACK
 
-Describes the create-and-persist flow for a note, entirely client-side.
+### ARCH-PATH-CREATE · approved · source: architecture:critical_path:create_and_persist
 
-Critical path: User types plain text; the SPA strips any non-text input; the note is written to IndexedDB with created/updated timestamps; the new note is shown at the top of the flat list (most-recently-edited ordering).
+Creating a note: SPA strips non-text input, writes to IndexedDB with timestamps, shows it at top of list.
 
-### ARCH-PATH-002 · approved · source: architecture:critical_path:search_filter
+User types plain text, the SPA strips any non-text input, writes the note to IndexedDB with timestamps, and shows it at the top of the flat list.
 
-Describes the search/filter flow over the flat notes list.
+**Related:** REQ-FUNC-WRITE
 
-Critical path: User enters a search term; the SPA filters notes whose text matches the term; clearing the search term restores the full, unfiltered list.
+### ARCH-PATH-SEARCH · approved · source: architecture:critical_path:search_and_filter
+
+Searching: SPA filters the in-browser note list by matching text; clearing restores the full list.
+
+User enters a search term, the SPA filters notes whose text matches; clearing the term restores the full list.
+
+**Related:** REQ-FUNC-LIST-SEARCH
 
 ### ARCH-ENTITY-NOTE · approved · source: architecture:entity:note
 
-The sole data entity in the system is a plain-text note with timestamps.
+Single entity: note, with id, text, created_at and updated_at.
 
-Entity: note — fields: id, text, created_at, updated_at. This is the only entity in the design; it lives exclusively in browser IndexedDB.
+note: id, text, created_at, updated_at -- stored client-side in IndexedDB.
 
-### ARCH-DEPLOY-TOPOLOGY · approved · source: architecture:deployment_nodes
+**Related:** REQ-FUNC-WRITE, REQ-FUNC-STORAGE
 
-Deployment is static-file hosting plus a CDN; all application logic and data run in the end user's browser.
+### ARCH-DEPLOY-NODES · approved · source: architecture:deployment_nodes
 
-Deployment nodes: (1) S3 Bucket — SPA origin, AWS S3, static file storage; (2) CloudFront Distribution — AWS CloudFront, global CDN over HTTPS; (3) User Browser — runs the Angular SPA and holds IndexedDB, modern web browser. No server-side application or database node is deployed for notes.
+Three deployment nodes: S3 bucket as SPA origin, CloudFront as global CDN, and the user's browser running the SPA with IndexedDB.
 
-### ARCH-TECH-FRONTEND · approved · source: architecture:technology:frontend
+- S3 Bucket (SPA origin): AWS S3, static file storage.
+- CloudFront Distribution: AWS CloudFront, global CDN over HTTPS.
+- User Browser: Angular SPA + IndexedDB, modern web browser.
 
-Angular 22 was chosen for the frontend over React and Vue.
+**Related:** ARCH-COMP-HOST, ARCH-COMP-CDN
 
-Technology decision: Frontend = Angular 22 (alternatives considered: React, Vue). Rationale given: Angular 22 builds the whole responsive SPA, holding all note logic, list ordering, search filtering and IndexedDB access client-side so the app runs with no backend.
+### ARCH-TECH-FRONTEND · approved · source: architecture:technology_decision:frontend
 
-### ARCH-TECH-BACKEND · approved · source: architecture:technology:backend
+Angular 22 chosen to build the whole responsive SPA, holding all note logic client-side.
 
-Flask 3.0 remains the approved backend stack but holds no note data and exposes no note endpoints in this design.
+Angular 22 (alternatives considered: React, Vue). Angular 22 builds the whole responsive SPA, holding all note logic, list ordering, search filtering and IndexedDB access client-side so the app runs with no backend.
 
-Technology decision: Backend = Flask 3.0 (alternatives considered: FastAPI, Django). Rationale given: Flask 3.0 is the approved backend; in this product it holds no note data and exposes no note endpoints, because all notes stay in the browser's IndexedDB per NFR-001.
+**Related:** REQ-STACK
 
-**Related:** NFR-001
+### ARCH-TECH-BACKEND · approved · source: architecture:technology_decision:backend
 
-### ARCH-TECH-DB · approved · source: architecture:technology:database
+Flask 3.0 retained as approved backend but holds no note data or endpoints.
 
-PostgreSQL 16 is named as the approved database for completeness but stores no application data in this design.
+Flask 3.0 (alternatives considered: FastAPI, Django). Flask 3.0 is the approved backend. In this product it holds no note data and exposes no note endpoints, because all notes stay in the browser's IndexedDB per NFR-001.
 
-Technology decision: Database = PostgreSQL 16 (alternatives: none needed for this product). Rationale given: PostgreSQL 16 is the approved database, named for completeness; no note data is stored server-side, so it holds no application data in this design.
+**Related:** REQ-STACK, NFR-001
 
-### ARCH-TECH-CLOUD · approved · source: architecture:technology:cloud
+### ARCH-TECH-DATABASE · approved · source: architecture:technology_decision:database
 
-AWS (S3 + CloudFront) was chosen for hosting over Netlify and Cloudflare Pages.
+PostgreSQL 16 named as approved database but stores no application data in this design.
 
-Technology decision: Cloud = AWS (alternatives considered: Netlify, Cloudflare Pages). Rationale given: AWS hosts the static Angular bundle in S3 and delivers it over HTTPS via CloudFront, which is cheap and reliable for a free app with no server workload.
+PostgreSQL 16 (no alternatives needed for this product). Named for completeness; no note data is stored server-side, so it holds no application data in this design.
+
+**Related:** REQ-STACK, NFR-001
+
+### ARCH-TECH-CLOUD · approved · source: architecture:technology_decision:cloud
+
+AWS (S3 + CloudFront) chosen to host and deliver the static bundle cheaply and reliably.
+
+AWS (alternatives considered: Netlify, Cloudflare Pages). AWS hosts the static Angular bundle in S3 and delivers it over HTTPS via CloudFront, which is cheap and reliable for a free app with no server workload.
+
+**Related:** REQ-STACK, ARCH-COMP-HOST, ARCH-COMP-CDN
 <!-- sdlc:auto:end narrative -->
 
 <!-- sdlc:auto:start building-blocks -->

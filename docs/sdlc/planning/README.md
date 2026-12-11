@@ -3,55 +3,55 @@
 > Maintained by QuorQ AI SDLC. Text between `sdlc:auto` markers is regenerated; anything outside them is yours and is kept.
 
 <!-- sdlc:auto:start narrative -->
-### EPIC-001 · approved · source: planning:EPIC-001
+### PLAN-EPIC-001 · approved · source: planning:EPIC-001
 
-Core ability for the single user to create, view, and edit a plain-text note.
+Core ability to create, view and edit plain-text notes only -- no rich-text, images, attachments or checklists.
 
-Notes are plain text only -- no rich-text formatting, images, attachments, or checklists. Covers creating a new note, opening it to read full text, and editing/saving updates.
+Epic goal: give the single user the core ability to create a plain-text note, open it to read its full text, and edit it, with notes remaining plain-text only.
 
 **Related:** US-001, US-002, US-003
 
-### EPIC-002 · approved · source: planning:EPIC-002
+### PLAN-EPIC-002 · approved · source: planning:EPIC-002
 
-User can remove a note they no longer want.
+User can remove a note they no longer want; deletion is final since there is no backup or export.
 
-Because notes live only in local browser storage with no backup or export, deletion is final and permanent.
+Epic goal: let the user remove an unwanted note, with deletion treated as permanent given no backup/export exists.
 
 **Related:** US-004
 
-### EPIC-003 · approved · source: planning:EPIC-003
+### PLAN-EPIC-003 · approved · source: planning:EPIC-003
 
-All notes appear in a single flat list ordered by most recently edited, with no folders, tags, or categories.
+All notes shown in a single flat list ordered by most recently edited, searchable by text, with no folders/tags/categories.
 
-Users can search the list by matching note text (assumption). No categorization scheme is provided.
+Epic goal: present notes as one flat list ordered by most recently edited, and let the user search that list by matching note text.
 
 **Related:** US-005, US-006
 
-### EPIC-004 · approved · source: planning:EPIC-004
+### PLAN-EPIC-004 · approved · source: planning:EPIC-004
 
-Notes persist in the browser's local storage (IndexedDB) on the single device, with no server, cloud sync, backup, export, or import.
+Notes persist in the browser's IndexedDB on the single device, with no server, sync, backup, export or import.
 
-The user has accepted the risk of losing notes if browser data is cleared, in favour of simplicity. Cross-device sync and file export/import are explicitly out of scope.
+Epic goal: persist notes locally in IndexedDB on the single device with no server/cloud copy, while the user accepts the risk of data loss if browser storage is cleared, in favour of simplicity.
 
 **Related:** US-007, US-008
 
-### EPIC-005 · approved · source: planning:EPIC-005
+### PLAN-EPIC-005 · approved · source: planning:EPIC-005
 
-App is delivered as a responsive web application for modern browsers, free with no payments or plans, and has no login, accounts, or password lock.
+Delivered as a free, responsive web app for modern browsers with no login, accounts or password lock.
 
-No native mobile or desktop app is provided; the app runs entirely as a responsive web app in-browser.
+Epic goal: deliver a responsive web application (no native app) that is free with no payments or plans, and has no login, accounts or password lock.
 
 **Related:** US-009, US-010, US-011
 
-### SPRINT-1 · approved · source: planning:Sprint 1
+### PLAN-SPRINT-1 · approved · source: planning:Sprint 1
 
 Sprint 1 goal: stand up local persistence and note creation, plus the always-free/no-login/responsive shell.
 
-Capacity: 20 points. Part of approved plan v1. The input lists backlog items for the project but does not explicitly assign individual items to this sprint, so no specific item set is recorded here to avoid fabricating an assignment; see the plan item table attached to this document for the full backlog.
+Goal: Stand up local persistence and note creation, plus the always-free/no-login/responsive shell. Capacity: 20 points.
 
-### SPRINT-2 · approved · source: planning:Sprint 2
+### PLAN-SPRINT-2 · approved · source: planning:Sprint 2
 
 Sprint 2 goal: deliver view, edit, delete, flat recency-ordered list, search, and the no-backup messaging.
 
-Capacity: 20 points. Part of approved plan v1. The input lists backlog items for the project but does not explicitly assign individual items to this sprint, so no specific item set is recorded here to avoid fabricating an assignment; see the plan item table attached to this document for the full backlog.
+Goal: Deliver view, edit, delete, flat recency-ordered list, search, and the no-backup messaging. Capacity: 20 points.
 <!-- sdlc:auto:end narrative -->
