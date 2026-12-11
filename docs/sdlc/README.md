@@ -15,7 +15,7 @@ Simple notes private personal notes just text list+search no login, this
 |---|---|
 | [Requirements](requirements/README.md) | v1 approved |
 | [Architecture](architecture/README.md) | 13 entries |
-| [Planning](planning/README.md) | 5 entries |
+| [Planning](planning/README.md) | 7 entries |
 | [Development](development/README.md) | 0 entries |
 | [Testing](testing/README.md) | 0 entries |
 | [Deployment](deployment/README.md) | 0 entries |
