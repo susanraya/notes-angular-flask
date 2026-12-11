@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { Router, provideRouter } from "@angular/router";
 
 import { NotesStore } from "@/lib/notes-store";
+import { notesStorage } from "@/lib/notes-storage";
 
 import NoteScreen from "./note.component";
 
@@ -89,6 +90,25 @@ describe("NoteScreen", () => {
 
     const textarea = getTextarea(fixture);
     expect(textarea.value).toBe("First version of the note");
+  });
+
+  it("[AC-015, AC-016] saving a note persists it to the local IndexedDB storage module", async () => {
+    const saveSpy = vi.spyOn(notesStorage, "save").mockResolvedValue(undefined);
+
+    const fixture = TestBed.createComponent(NoteScreen);
+    await fixture.whenStable();
+
+    const textarea = getTextarea(fixture);
+    setText(fixture, textarea, "Saved locally");
+    await fixture.whenStable();
+
+    const submit = fixture.nativeElement.querySelector(
+      'button[type="submit"]',
+    ) as HTMLButtonElement;
+    submit.click();
+    await fixture.whenStable();
+
+    expect(saveSpy).toHaveBeenCalledWith(expect.objectContaining({ text: "Saved locally" }));
   });
 
   it("navigates back to the notes list", async () => {

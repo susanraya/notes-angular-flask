@@ -2,6 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { Router, provideRouter } from "@angular/router";
 
 import { NotesStore } from "@/lib/notes-store";
+import { notesStorage } from "@/lib/notes-storage";
 
 import NotesScreen from "./notes.component";
 
@@ -57,5 +58,37 @@ describe("NotesScreen", () => {
 
     const router = TestBed.inject(Router);
     expect(router.url).toBe("/note");
+  });
+
+  it("[AC-015] notes already persisted in the local IndexedDB storage module are shown on load", async () => {
+    const existing = {
+      id: crypto.randomUUID(),
+      text: "Loaded from local storage",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    vi.spyOn(notesStorage, "loadAll").mockResolvedValue([existing]);
+
+    const fixture = TestBed.createComponent(NotesScreen);
+    await fixture.whenStable();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.textContent).toContain("Loaded from local storage");
+  });
+
+  it("[AC-016] never calls fetch while listing notes", async () => {
+    if (typeof globalThis.fetch !== "function") {
+      globalThis.fetch = (() =>
+        Promise.reject(new Error("fetch must not be called"))) as typeof fetch;
+    }
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+
+    const store = TestBed.inject(NotesStore);
+    store.save("A note without any server call");
+
+    const fixture = TestBed.createComponent(NotesScreen);
+    await fixture.whenStable();
+
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

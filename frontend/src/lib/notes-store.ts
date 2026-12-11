@@ -1,5 +1,7 @@
 import { Injectable, computed, signal } from "@angular/core";
 
+import { notesStorage } from "@/lib/notes-storage";
+
 /**
  * A plain-text note. Notes are plain text only: no formatting, image,
  * attachment or checklist is ever stored on a note (AC-002).
@@ -12,13 +14,38 @@ export interface Note {
 }
 
 /**
- * Holds the notes created in this session and which one (if any) is open,
- * so the Note screen and the Notes list screen share one source of truth.
+ * Holds the notes created in this session and which one (if any) is open, so the Note
+ * screen and the Notes list screen share one source of truth. Every note saved, edited
+ * or deleted here is persisted to the browser's own IndexedDB (AC-015) through
+ * `NotesStorage`, and nowhere else: no note is ever sent to a server or cloud (AC-016).
  */
 @Injectable({ providedIn: "root" })
 export class NotesStore {
+  private readonly storage = notesStorage;
   private readonly notesSignal = signal<readonly Note[]>([]);
   private readonly openIdSignal = signal<string | null>(null);
+
+  constructor() {
+    // Loads what was persisted on an earlier visit, without losing a note saved in
+    // this session before the load finishes (AC-015).
+    void this.storage
+      .loadAll()
+      .then((stored) => {
+        this.notesSignal.update((list) => {
+          const byId = new Map(list.map((note) => [note.id, note]));
+          for (const note of stored) {
+            if (!byId.has(note.id)) {
+              byId.set(note.id, note);
+            }
+          }
+          return Array.from(byId.values());
+        });
+      })
+      .catch(() => {
+        // No IndexedDB in this environment (e.g. a unit test): the store simply
+        // starts empty, same as a first visit would.
+      });
+  }
 
   /** All notes, most recently edited first. */
   readonly notes = computed(() =>
@@ -50,9 +77,17 @@ export class NotesStore {
     return this.notesSignal().find((note) => note.id === id);
   }
 
+  private persist(action: Promise<void>): void {
+    action.catch(() => {
+      // No IndexedDB in this environment: the signal above is still the in-memory
+      // source of truth for the running session.
+    });
+  }
+
   /**
-   * Saves exactly the plain text given: creates a new note when none is open,
-   * or updates the open note's text otherwise (AC-001, AC-003).
+   * Saves exactly the plain text given: creates a new note when none is open, or
+   * updates the open note's text otherwise (AC-001, AC-003), and persists the result
+   * to IndexedDB (AC-015, AC-016).
    */
   save(text: string): Note {
     const now = new Date().toISOString();
@@ -64,12 +99,23 @@ export class NotesStore {
       this.notesSignal.update((list) =>
         list.map((note) => (note.id === existing.id ? saved : note)),
       );
+      this.persist(this.storage.save(saved));
       return saved;
     }
 
     const created: Note = { id: crypto.randomUUID(), text, createdAt: now, updatedAt: now };
     this.notesSignal.update((list) => [...list, created]);
     this.openIdSignal.set(created.id);
+    this.persist(this.storage.save(created));
     return created;
+  }
+
+  /** Deletes the note with the given id, locally only (AC-016). */
+  remove(id: string): void {
+    this.notesSignal.update((list) => list.filter((note) => note.id !== id));
+    if (this.openIdSignal() === id) {
+      this.openIdSignal.set(null);
+    }
+    this.persist(this.storage.remove(id));
   }
 }
